@@ -14,8 +14,7 @@ const user = ref({
 });
 
 // 呼叫登入 API。成功：存 token、切到產品頁面；失敗：彈窗顯示錯誤訊息
-const login = async (event) => {
-  event.preventDefault();
+const login = async () => {
   try {
     const res = await axios.post(`${API_BASE}/admin/signin`, user.value);
 
@@ -51,11 +50,11 @@ function getSavedToken() {
 // 載入畫面後，驗證登入狀態
 const checkLogin = async () => {
   // 讀出 token
-  const getToken = getSavedToken();
+  const savedToken = getSavedToken();
 
   // 檢查 cookie 是否有Token。成功：寫入Authorization；失敗：停在登入頁面
-  if (getToken) {
-    axios.defaults.headers.common['Authorization'] = getToken;
+  if (savedToken) {
+    axios.defaults.headers.common['Authorization'] = savedToken;
   } else {
     return;
   }
@@ -93,7 +92,7 @@ checkLogin(); // 放在最下面，頁面載入時就會執行
   <div v-if="!isLogin" class="login-page">
     <div class="login-card">
       <h1 class="login-title mb-4">請先登入</h1>
-      <form @submit="login" id="form" class="form-signin">
+      <form @submit.prevent="login" id="form" class="form-signin">
         <div class="form-floating mb-3">
           <input class="form-control" id="username" v-model="user.username" type="email" placeholder="name@example.com" required autofocus />
           <label for="username">Email address</label>
@@ -173,9 +172,7 @@ checkLogin(); // 放在最下面，頁面載入時就會執行
               </div>
             </template>
             <!-- detailProduct-還是null 顯示v-else內容 -->
-            <template v-else>
-              <p class="text-secondary my-5">請選擇一個產品</p>
-            </template>
+            <p v-else class="text-secondary my-5">請選擇一個產品</p>
           </div>
         </div>
       </div>
